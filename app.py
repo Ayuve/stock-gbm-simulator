@@ -179,7 +179,7 @@ with st.sidebar.expander("Pengaturan Lanjutan (Opsional)", expanded=False):
         max_value=5000,
         value=1000,
         step=200,
-        help="Jumlah lintasan simulasi acak yang dibangkitkan (nilai standar notebook: 1.000).",
+        help="Jumlah skenario pergerakan harga acak yang disimulasikan (nilai standar: 1.000).",
     )
     seed_val = st.number_input(
         "Random Seed",
@@ -692,12 +692,12 @@ with tab4:
     st.markdown(
         """
         ### Ringkasan Istilah Utama
-        - **Simulasi Monte Carlo**: pembangkitan ribuan lintasan harga acak untuk memetakan distribusi kemungkinan hasil, bukan menghasilkan satu nilai tebakan tunggal.
-        - **Drift ($\\hat{\\mu}$)**: estimasi laju pertumbuhan rata-rata harga berdasarkan *log return* historis data latih.
-        - **Volatilitas ($\\hat{\\sigma}$)**: simpangan baku *log return* harian yang mengukur besarnya fluktuasi harga.
-        - **Interval Prediksi 95%**: rentang antara persentil ke-2,5 dan ke-97,5 dari seluruh lintasan simulasi pada tiap hari perdagangan.
-        - **MAPE (*Mean Absolute Percentage Error*)**: rata-rata persentase selisih absolut antara median simulasi dan harga aktual (*nilai lebih kecil menunjukkan akurasi lebih baik*).
-        - **Pembanding Naif**: model acuan sederhana yang mengasumsikan harga selalu tetap sama dengan harga awal ($S_0$) sepanjang periode uji.
+        - **Simulasi Monte Carlo**: metode simulasi yang membuat ribuan skenario pergerakan harga secara acak untuk melihat rentang kemungkinan harga di masa depan, bukan hanya menghasilkan satu angka perkiraan.
+        - **Drift ($\\hat{\\mu}$)**: kecenderungan arah kenaikan atau penurunan rata-rata harga saham berdasarkan data historis pada periode latih.
+        - **Volatilitas ($\\hat{\\sigma}$)**: ukuran besarnya gejolak atau fluktuasi harga saham dari hari ke hari; semakin tinggi nilainya, semakin lebar rentang perkiraan harganya.
+        - **Interval Prediksi 95%**: rentang batas bawah hingga batas atas (area kuning pada grafik) yang memuat sekitar 95% dari seluruh skenario simulasi pada setiap hari perdagangan.
+        - **MAPE (*Mean Absolute Percentage Error*)**: rata-rata persentase selisih antara nilai perkiraan tengah simulasi dan harga aktual yang terjadi (*semakin kecil nilainya, semakin akurat perkiraannya*).
+        - **Pembanding Naif**: model acuan sederhana yang menganggap harga saham selalu tetap sama dengan harga awal ($S_0$) sepanjang periode uji.
 
         ### Ketentuan Penggunaan Dataset Saham Lain
         - **Rentang waktu minimal**: minimal **250 hari perdagangan** (sekitar 1 tahun), disarankan **≥ 3 tahun (~750 hari)** agar estimasi parameter representatif.
