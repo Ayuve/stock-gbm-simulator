@@ -41,9 +41,9 @@ Aplikasi simulasi dan analisis risiko pergerakan harga saham menggunakan **Geome
 ## Tata Cara Penggunaan
 
 ### 1. Memilih Sumber Data (di Sidebar Aplikasi)
-1. **Contoh Bawaan: Coca-Cola (`KO`, 2019–2026)**: langsung menampilkan reproduksi eksperimen Coca-Cola tanpa koneksi internet.
-2. **Cari Saham Lain (Online)**: pilih preset saham populer (`AAPL`, `MSFT`, `BBCA.JK`, `TLKM.JK`) atau ketik ticker sendiri beserta rentang tanggal.
-3. **Upload File CSV Sendiri**: unggah data historis saham berformat `.csv` (pengaturan lanjutan seperti porsi belajar, jumlah simulasi, dan *seed* opsional ada di menu expander).
+1. **Studi Kasus Acuan: Coca-Cola (`KO`, 2019–2026)**: langsung memuat eksperimen Coca-Cola tanpa koneksi internet.
+2. **Ambil Data Online (Yahoo Finance)**: pilih saham acuan (`AAPL`, `MSFT`, `BBCA.JK`, `TLKM.JK`) atau masukkan kode ticker beserta rentang tanggal.
+3. **Unggah Berkas CSV Sendiri**: unggah data historis saham berformat `.csv` (pengaturan lanjutan seperti proporsi data latih, jumlah lintasan, dan *seed* tersedia pada menu expander).
 
 ### 2. Syarat & Catatan Dataset
 - **Kolom wajib CSV**: `Date` dan `Adj Close` (jika `Adj Close` tidak ada, sistem otomatis memakai `Close` dengan notifikasi).
@@ -52,11 +52,11 @@ Aplikasi simulasi dan analisis risiko pergerakan harga saham menggunakan **Geome
 - **Urutan waktu**: data selalu dibagi secara kronologis (tidak diacak) untuk mencegah *data leakage*.
 
 ### 3. Membaca Hasil
-1. **Ringkasan Cepat & 5 Kartu KPI**: langsung merangkum tren tahunan, tingkat risiko, serta perbandingan akurasi vs tebakan diam dalam bahasa sehari-hari.
-2. **Tab 1 — Hasil Prediksi & Risiko**: grafik skenario Monte Carlo vs harga asli (*area kuning* = zona kemungkinan 95%), perbandingan **GBM vs Pembanding Naif**, akurasi per sub-periode, dan fokus 20 hari pertama.
-3. **Tab 2 — Riwayat Harga Saham**: grafik *Candlestick* OHLC, volume transaksi, dan ringkasan statistik deskriptif.
-4. **Tab 3 — Uji Kelayakan Model (Analis)**: pemeriksaan normalitas (Jarque-Bera, Shapiro-Wilk, QQ-Plot), ACF $r_t^2$, dan tombol uji sensitivitas 100 *seed*.
-5. **Tab 4 — Kamus Istilah & Panduan**: penjelasan istilah awam, perbandingan *Historical Bootstrap*, dan estimasi risiko harian **VaR 95%**.
+1. **Ringkasan Hasil & 5 Kartu KPI**: menampilkan estimasi drift tahunan, volatilitas tahunan, cakupan interval prediksi 95%, serta MAPE keseluruhan.
+2. **Tab 1 — Simulasi & Evaluasi Prediksi**: grafik lintasan Monte Carlo & distribusi harga akhir (*Grafik 3*), perbandingan aktual vs simulasi beserta APE harian (*Grafik 4*), tabel evaluasi **GBM vs Pembanding Naif** & per sub-periode, serta fokus 20 hari pertama (*Grafik 6*).
+3. **Tab 2 — Eksplorasi Data & Harga Historis**: grafik *Candlestick* OHLC + `Adj Close`, volume perdagangan, dan *log return* harian dengan pemilih rentang (`6B`, `1T`, `3T`, `Semua`), serta statistik deskriptif.
+4. **Tab 3 — Diagnostik Asumsi Model**: grafik *log return* & distribusi terhadap kurva normal (*Grafik 2*), QQ-Plot & ACF $r_t^2$ (*Grafik 5*), uji Jarque-Bera & Shapiro-Wilk, serta uji sensitivitas 100 *seed*.
+5. **Tab 4 — Panduan, Ekstensi & Keterbatasan**: ringkasan istilah, perbandingan *Historical Bootstrap* vs GBM standar, dan estimasi **VaR 95%** harian.
 
 ---
 
