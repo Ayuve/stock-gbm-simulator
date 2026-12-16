@@ -26,6 +26,28 @@ st.set_page_config(
     page_title="Simulasi Harga & Risiko Saham (GBM & Monte Carlo)",
     page_icon="📈",
     layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+st.markdown(
+    """
+    <style>
+      html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+        overflow-x: clip !important;
+        max-width: 100% !important;
+      }
+      .stDataFrame, [data-testid="stPlotlyChart"] {
+        max-width: 100% !important;
+      }
+      [data-testid="stMainBlockContainer"] {
+        max-width: 1120px;
+        padding-left: 1.4rem;
+        padding-right: 1.4rem;
+        margin: 0 auto;
+      }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
 
@@ -418,13 +440,11 @@ with tab1:
     fig_eval.update_xaxes(title_text="Tanggal", row=2, col=1)
     st.plotly_chart(fig_eval, use_container_width=True)
 
-    c_ev1, c_ev2 = st.columns(2)
-    with c_ev1:
-        st.markdown("**Evaluasi Akurasi GBM vs Pembanding Naif (`S0`)**")
-        st.dataframe(bench["eval_table"], use_container_width=True)
-    with c_ev2:
-        st.markdown("**Evaluasi Median Simulasi per Sub-Periode Data Uji**")
-        st.dataframe(bench["period_table"], use_container_width=True)
+    st.markdown("**Evaluasi Akurasi GBM vs Pembanding Naif (`S0`)**")
+    st.dataframe(bench["eval_table"], use_container_width=True, hide_index=True)
+
+    st.markdown("**Evaluasi Median Simulasi per Sub-Periode Data Uji**")
+    st.dataframe(bench["period_table"], use_container_width=True, hide_index=True)
 
     # Grafik 6 (Selaras dengan Notebook Sel 19g)
     k20 = min(20, h_full)
@@ -540,13 +560,10 @@ with tab2:
     st.plotly_chart(fig_ohlc, use_container_width=True)
 
     with st.expander("Tabel Data Sampel & Statistik Deskriptif"):
-        c_t1, c_t2 = st.columns(2)
-        with c_t1:
-            st.markdown("**5 Data Pertama & 5 Data Terakhir**")
-            st.dataframe(pd.concat([df.head(5), df.tail(5)]), use_container_width=True)
-        with c_t2:
-            st.markdown("**Statistik Deskriptif Harga & Volume**")
-            st.dataframe(df[["Open", "High", "Low", "Close", "Adj Close", "Volume"]].describe().round(4), use_container_width=True)
+        st.markdown("**5 Data Pertama & 5 Data Terakhir**")
+        st.dataframe(pd.concat([df.head(5), df.tail(5)]), use_container_width=True, hide_index=True)
+        st.markdown("**Statistik Deskriptif Harga & Volume**")
+        st.dataframe(df[["Open", "High", "Low", "Close", "Adj Close", "Volume"]].describe().round(4), use_container_width=True)
 
 with tab3:
     st.subheader("Diagnostik Asumsi Model Geometric Brownian Motion")
@@ -657,7 +674,7 @@ with tab3:
         {"Bagian Data": f"Data Uji ({100 - train_pct}%)", "Jumlah Return": int(len(r_test)), "Rata-rata Log Return": round(float(r_test.mean()), 6), "Std Harian": round(float(r_test.std(ddof=1)), 6)},
     ])
     st.markdown("**Perbandingan Statistik Log Return Data Latih vs Data Uji** *(data uji hanya untuk diagnosis pasca-simulasi)*")
-    st.dataframe(comp_df, use_container_width=True)
+    st.dataframe(comp_df, use_container_width=True, hide_index=True)
 
     st.markdown("**Uji Sensitivitas terhadap Variasi Seed (Seed 1–100)**")
     if st.button("Jalankan Uji Sensitivitas 100 Seed"):
@@ -709,7 +726,7 @@ with tab4:
         {"Metode": "GBM Standar (Asumsi Normal)", "MAE": round(bench["mae_all"], 4), "RMSE": round(bench["rmse_all"], 4), "MAPE (%)": round(bench["mape_all"], 4), "Cakupan PI 95% (%)": round(summary["coverage_95"], 2)},
         {"Metode": "Historical Bootstrap (Resampling Empiris)", "MAE": round(b_mae, 4), "RMSE": round(b_rmse, 4), "MAPE (%)": round(b_mape, 4), "Cakupan PI 95% (%)": round(b_cov, 2)},
     ])
-    st.dataframe(ext_df, use_container_width=True)
+    st.dataframe(ext_df, use_container_width=True, hide_index=True)
     st.info(
         f"**Value at Risk (VaR 95% harian data latih):** `{abs(var_95_daily):.2f}%` "
         f"(pada 5% hari terburuk secara historis, penurunan harian melampaui {abs(var_95_daily):.2f}%)."
