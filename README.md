@@ -4,6 +4,9 @@ Aplikasi simulasi dan analisis risiko pergerakan harga saham menggunakan **Geome
 
 > 🌐 **Live Demo (Streamlit):** [https://stock-gbm-simulator-z7plyxgkncj3doy6jpwjjf.streamlit.app/](https://stock-gbm-simulator-z7plyxgkncj3doy6jpwjjf.streamlit.app/)
 
+### Tampilan Aplikasi Web (Streamlit)
+![Tampilan Live Streamlit — Simulasi Monte Carlo GBM](assets/ui_streamlit_simulasi.png)
+
 ---
 
 ## Fitur Utama
@@ -64,6 +67,8 @@ Aplikasi simulasi dan analisis risiko pergerakan harga saham menggunakan **Geome
 
 ```text
 stock-gbm-simulator/
+├── .streamlit/
+│   └── config.toml                          # Konfigurasi tema gelap Streamlit
 ├── app.py                                   # Aplikasi web interaktif (Streamlit + Plotly)
 ├── src/
 │   ├── __init__.py
