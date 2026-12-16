@@ -2,6 +2,8 @@
 
 Aplikasi simulasi dan analisis risiko pergerakan harga saham menggunakan **Geometric Brownian Motion (GBM)** dan **Simulasi Monte Carlo**, dengan studi kasus utama pada saham **The Coca-Cola Company (`NYSE: KO`, 2019–2026)** serta dukungan analisis untuk saham lain melalui **Yahoo Finance (`yfinance`)** maupun **Upload CSV**.
 
+> 🌐 **Live Demo (Streamlit):** [https://stock-gbm-simulator-z7plyxgkncj3doy6jpwjjf.streamlit.app/](https://stock-gbm-simulator-z7plyxgkncj3doy6jpwjjf.streamlit.app/)
+
 ---
 
 ## Fitur Utama
