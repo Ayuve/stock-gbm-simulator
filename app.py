@@ -24,7 +24,6 @@ from src.diagnostics import (
 
 st.set_page_config(
     page_title="Simulasi Harga & Risiko Saham (GBM & Monte Carlo)",
-    page_icon="📈",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -58,7 +57,7 @@ def fmt_price(val: float, currency_prefix: str) -> str:
     return f"{currency_prefix}{val:,.2f}"
 
 
-st.title("📈 Simulasi Harga dan Risiko Saham (GBM & Monte Carlo)")
+st.title("Simulasi Harga dan Risiko Saham (GBM & Monte Carlo)")
 st.caption(
     "Studi kasus acuan: **The Coca-Cola Company (`NYSE: KO`, 2019–2026)**. "
     "Mendukung analisis saham lain melalui **Yahoo Finance** maupun unggah berkas **CSV**."
