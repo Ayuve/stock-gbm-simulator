@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --bg: #0b0f17;
   --surface: #131923;
   --surface-2: #1b2332;
@@ -195,8 +196,8 @@ input[type="range"] {
 
 .date-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: 1fr;
+  gap: 9px;
 }
 
 .btn {
