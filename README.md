@@ -3,8 +3,8 @@
 Aplikasi simulasi dan analisis risiko pergerakan harga saham menggunakan **Geometric Brownian Motion (GBM)** dan **Simulasi Monte Carlo**, dengan studi kasus utama pada saham **The Coca-Cola Company (`NYSE: KO`, 2019–2026)** serta dukungan analisis untuk saham lain melalui **Yahoo Finance** maupun **Upload CSV**.
 
 > Tersedia dalam dua mode deploy:
-> - **Vercel Web App (`public/` + `api/yahoo.mjs` + Plotly.js)** &mdash; aktif instan 24/7 tanpa *sleep*.
-> - **Streamlit (`app.py`)** &mdash; versi Python lokal / Streamlit Cloud (`https://stock-gbm-simulator-z7plyxgkncj3doy6jpwjjf.streamlit.app/`).
+> - **Live Web (Vercel):** [https://stock-gbm-simulator.vercel.app/](https://stock-gbm-simulator.vercel.app/) *(aktif instan 24/7, berbasis `public/` + `api/yahoo.mjs` + Plotly.js)*
+> - **Streamlit (`app.py`):** `https://stock-gbm-simulator-z7plyxgkncj3doy6jpwjjf.streamlit.app/`
 
 ### Tampilan Aplikasi Web (Streamlit)
 ![Tampilan Live Streamlit — Simulasi Monte Carlo GBM](assets/ui_streamlit_simulasi.png)

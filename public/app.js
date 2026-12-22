@@ -17,11 +17,11 @@ import {
   summarizeSimulation,
 } from "/gbm-engine.js";
 
-const PLOT_BG = "#0e1117";
-const PAPER_BG = "#161b22";
+const PLOT_BG = "#0b0f17";
+const PAPER_BG = "#131923";
 const GRID_COLOR = "rgba(148, 163, 184, 0.14)";
 const FONT_SPEC = { color: "#f1f5f9", family: "Inter, -apple-system, sans-serif", size: 12 };
-const PLOT_CONFIG = { responsive: true, displaylogo: false };
+const PLOT_CONFIG = { responsive: true, displaylogo: false, displayModeBar: "hover" };
 
 const state = {
   rawRows: null,
@@ -54,7 +54,6 @@ const els = {
   nSimSlider: document.getElementById("nSimSlider"),
   nSimLabel: document.getElementById("nSimLabel"),
   seedInput: document.getElementById("seedInput"),
-  seedLabel: document.getElementById("seedLabel"),
   sampleShowSlider: document.getElementById("sampleShowSlider"),
   sampleShowLabel: document.getElementById("sampleShowLabel"),
   activeDatasetBadge: document.getElementById("activeDatasetBadge"),
@@ -224,7 +223,8 @@ function renderHeaderAndKpis() {
 
   els.kpiTotal.textContent = rows.length.toLocaleString("id-ID");
   els.kpiSplitSub.textContent = `Latih ${trainRows.length} · Uji ${testRows.length}`;
-  els.kpiS0.textContent = `${formatPrice(params.s0, currency)}${priceLabel}`;
+  els.kpiS0.textContent = formatPrice(params.s0, currency);
+  els.kpiS0Sub.textContent = `Akhir data latih${priceLabel ? ` (${currency})` : ""}`;
   els.kpiDrift.textContent = `${params.muAnnualPct >= 0 ? "+" : ""}${params.muAnnualPct.toFixed(2)}%`;
   els.kpiVol.textContent = `${params.sigmaAnnualPct.toFixed(2)}%`;
   els.kpiMape.textContent = `${mapeAll.toFixed(2)}%`;
@@ -378,9 +378,9 @@ function renderTab1() {
       paper_bgcolor: PAPER_BG,
       plot_bgcolor: PLOT_BG,
       font: FONT_SPEC,
-      margin: { t: 44, r: 22, b: 48, l: 64 },
+      margin: { t: 54, r: 22, b: 48, l: 64 },
       hovermode: "x unified",
-      legend: { orientation: "h", y: 1.09, x: 0.5, xanchor: "center", font: { size: 11 } },
+      legend: { orientation: "h", y: 1.12, x: 0, xanchor: "left", font: { size: 11 } },
       xaxis: { domain: [0, 0.72], gridcolor: GRID_COLOR, title: "Tanggal Uji" },
       yaxis: { title: yUnit, gridcolor: GRID_COLOR },
       xaxis2: { domain: [0.76, 1], gridcolor: GRID_COLOR, title: "Frekuensi" },
@@ -472,9 +472,9 @@ function renderTab1() {
       paper_bgcolor: PAPER_BG,
       plot_bgcolor: PLOT_BG,
       font: FONT_SPEC,
-      margin: { t: 40, r: 22, b: 44, l: 64 },
+      margin: { t: 52, r: 22, b: 44, l: 64 },
       hovermode: "x unified",
-      legend: { orientation: "h", y: 1.09, x: 0.5, xanchor: "center", font: { size: 11 } },
+      legend: { orientation: "h", y: 1.13, x: 0, xanchor: "left", font: { size: 11 } },
       xaxis: { matches: "x", anchor: "y2", gridcolor: GRID_COLOR, title: "Tanggal Uji" },
       yaxis: { domain: [0.36, 1], title: yUnit, gridcolor: GRID_COLOR },
       yaxis2: { domain: [0, 0.28], title: "APE (%)", gridcolor: GRID_COLOR },
@@ -551,9 +551,9 @@ function renderTab1() {
       paper_bgcolor: PAPER_BG,
       plot_bgcolor: PLOT_BG,
       font: FONT_SPEC,
-      margin: { t: 40, r: 16, b: 44, l: 58 },
+      margin: { t: 50, r: 16, b: 44, l: 58 },
       hovermode: "x unified",
-      legend: { orientation: "h", y: 1.14, x: 0.5, xanchor: "center", font: { size: 11 } },
+      legend: { orientation: "h", y: 1.16, x: 0, xanchor: "left", font: { size: 11 } },
       xaxis: { gridcolor: GRID_COLOR, title: `${k} Hari Awal` },
       yaxis: { gridcolor: GRID_COLOR, title: yUnit },
     },
@@ -638,9 +638,9 @@ function renderTab2() {
       paper_bgcolor: PAPER_BG,
       plot_bgcolor: PLOT_BG,
       font: FONT_SPEC,
-      margin: { t: 40, r: 22, b: 44, l: 64 },
+      margin: { t: 52, r: 22, b: 44, l: 64 },
       hovermode: "x unified",
-      legend: { orientation: "h", y: 1.07, x: 0.5, xanchor: "center", font: { size: 11 } },
+      legend: { orientation: "h", y: 1.09, x: 0, xanchor: "left", font: { size: 11 } },
       xaxis: {
         anchor: "y3",
         gridcolor: GRID_COLOR,
@@ -760,8 +760,8 @@ function renderTab3() {
       paper_bgcolor: PAPER_BG,
       plot_bgcolor: PLOT_BG,
       font: FONT_SPEC,
-      margin: { t: 38, r: 16, b: 42, l: 58 },
-      legend: { orientation: "h", y: 1.09, x: 0.5, xanchor: "center", font: { size: 11 } },
+      margin: { t: 50, r: 16, b: 42, l: 58 },
+      legend: { orientation: "h", y: 1.13, x: 0, xanchor: "left", font: { size: 11 } },
       xaxis: { domain: [0, 1], gridcolor: GRID_COLOR, anchor: "y" },
       yaxis: { domain: [0.58, 1], gridcolor: GRID_COLOR, title: "Log Return" },
       xaxis2: { domain: [0, 1], gridcolor: GRID_COLOR, anchor: "y2", title: "Log Return" },
@@ -813,8 +813,8 @@ function renderTab3() {
       paper_bgcolor: PAPER_BG,
       plot_bgcolor: PLOT_BG,
       font: FONT_SPEC,
-      margin: { t: 38, r: 16, b: 42, l: 58 },
-      legend: { orientation: "h", y: 1.09, x: 0.5, xanchor: "center", font: { size: 11 } },
+      margin: { t: 50, r: 16, b: 42, l: 58 },
+      legend: { orientation: "h", y: 1.13, x: 0, xanchor: "left", font: { size: 11 } },
       xaxis: { domain: [0, 1], gridcolor: GRID_COLOR, anchor: "y", title: "Kuantil Teoritis Normal" },
       yaxis: { domain: [0.58, 1], gridcolor: GRID_COLOR, title: "QQ-Plot (Z)" },
       xaxis2: { domain: [0, 1], gridcolor: GRID_COLOR, anchor: "y2", title: "Lag (Hari)" },
@@ -1007,7 +1007,6 @@ function wireEvents() {
   function scheduleRerun() {
     els.trainPctLabel.textContent = `${els.trainPctSlider.value}%`;
     els.nSimLabel.textContent = els.nSimSlider.value;
-    els.seedLabel.textContent = els.seedInput.value;
     els.sampleShowLabel.textContent = els.sampleShowSlider.value;
     clearTimeout(debounceId);
     debounceId = setTimeout(runPipeline, 90);

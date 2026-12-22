@@ -104,7 +104,6 @@
         <div class="field">
           <label for="seedInput">
             <span>Seed Acak</span>
-            <strong id="seedLabel">42</strong>
           </label>
           <input id="seedInput" type="number" min="0" max="99999" step="1" value="42" />
         </div>
@@ -120,7 +119,7 @@
 
       <hr class="sidebar-divider" />
       <p class="small-caption">
-        Mode Web (Vercel + Plotly.js) &mdash; aktif instan 24/7 tanpa cold-sleep.
+        Geometric Brownian Motion &amp; Monte Carlo Simulator &bull; Aktif 24/7.
       </p>
     </aside>
 
@@ -132,16 +131,18 @@
           <button id="openSidebarBtn" class="btn" type="button">Pengaturan</button>
         </div>
 
-        <h1 class="page-title">Simulator Prediksi Harga Saham (GBM)</h1>
-        <p class="page-subtitle">
-          Proyeksi probabilistik dan evaluasi akurasi menggunakan model
-          <strong>Geometric Brownian Motion (GBM)</strong> &amp; <strong>Simulasi Monte Carlo</strong>.
-        </p>
+        <header class="page-header">
+          <h1 class="page-title">Simulator Prediksi Harga Saham (GBM)</h1>
+          <p class="page-subtitle">
+            Proyeksi probabilistik dan evaluasi akurasi menggunakan model
+            <strong>Geometric Brownian Motion (GBM)</strong> &amp; <strong>Simulasi Monte Carlo</strong>.
+          </p>
+        </header>
 
         <div class="badge-row">
           <span class="badge teal" id="activeDatasetBadge">Dataset: KO (Default 2019-2026)</span>
           <span class="badge" id="activeDateBadge">Periode: -</span>
-          <span class="badge" id="runtimeBadge">Statis + Serverless /api/yahoo</span>
+          <span class="badge" id="runtimeBadge">Model: GBM &amp; Monte Carlo</span>
         </div>
 
         <div id="statusAlert" class="alert alert-error hidden"></div>
@@ -159,7 +160,7 @@
             <div class="kpi-sub muted" id="kpiSplitSub">-</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Harga Awal Prediksi (S0)</div>
+            <div class="kpi-label">Harga Awal (S0)</div>
             <div class="kpi-value" id="kpiS0">-</div>
             <div class="kpi-sub muted" id="kpiS0Sub">Akhir data latih</div>
           </div>
@@ -180,44 +181,50 @@
           </div>
         </section>
 
-        <!-- 4 Navigation Tabs -->
+        <!-- Single-Row 4 Navigation Tabs -->
         <nav class="tabs" role="tablist">
           <button class="tab-btn active" data-tab="tabSim" role="tab" aria-selected="true">
-            1. Simulasi &amp; Evaluasi Prediksi
+            1. Simulasi &amp; Evaluasi
           </button>
           <button class="tab-btn" data-tab="tabHist" role="tab" aria-selected="false">
-            2. Eksplorasi Data &amp; Harga Historis
+            2. Eksplorasi Data Historis
           </button>
           <button class="tab-btn" data-tab="tabDiag" role="tab" aria-selected="false">
             3. Diagnostik Asumsi Model
           </button>
           <button class="tab-btn" data-tab="tabGuide" role="tab" aria-selected="false">
-            4. Panduan, Ekstensi &amp; Keterbatasan
+            4. Panduan &amp; Ekstensi Risiko
           </button>
         </nav>
 
         <!-- TAB 1 -->
         <section id="tabSim" class="tab-panel active">
-          <h3 class="section-heading">Simulasi Pergerakan Harga Saham di Masa Uji</h3>
-          <p class="small-caption" style="margin-bottom: 10px;">
-            Kiri: jalur acak skenario simulasi &amp; area rentang kemungkinan 95%. Kanan: sebaran perkiraan harga di hari terakhir.
-          </p>
+          <div class="section-header">
+            <h3 class="section-heading">Simulasi Pergerakan Harga Saham di Masa Uji</h3>
+            <p class="small-caption">
+              Kiri: jalur acak skenario simulasi &amp; area rentang kemungkinan 95%. Kanan: sebaran perkiraan harga di hari terakhir.
+            </p>
+          </div>
           <div class="chart-card">
-            <div id="chartMonteCarlo" class="chart-box" style="min-height: 460px;"></div>
+            <div id="chartMonteCarlo" class="chart-box" style="min-height: 465px;"></div>
           </div>
           <p id="captionMonteCarlo" class="small-caption"></p>
 
           <hr class="divider" />
 
-          <h3 class="section-heading">Perbandingan Harga Asli vs Prediksi Model</h3>
+          <div class="section-header">
+            <h3 class="section-heading">Perbandingan Harga Asli vs Prediksi Model</h3>
+          </div>
           <div class="chart-card">
-            <div id="chartActualVsSim" class="chart-box" style="min-height: 430px;"></div>
+            <div id="chartActualVsSim" class="chart-box" style="min-height: 440px;"></div>
           </div>
           <p id="captionActualVsSim" class="small-caption"></p>
 
           <hr class="divider" />
 
-          <h3 class="section-heading">Pengujian Akurasi Model &amp; Perbandingan Periode</h3>
+          <div class="section-header">
+            <h3 class="section-heading">Pengujian Akurasi Model &amp; Perbandingan Periode</h3>
+          </div>
           <div class="grid-2">
             <div>
               <div class="section-sub">Rangkuman Tingkat Akurasi</div>
@@ -228,7 +235,7 @@
             <div>
               <div class="section-sub">Fokus Jangka Pendek (20 Hari Perdagangan Pertama)</div>
               <div class="chart-card">
-                <div id="chartShortHorizon" class="chart-box" style="min-height: 350px;"></div>
+                <div id="chartShortHorizon" class="chart-box" style="min-height: 365px;"></div>
               </div>
               <p id="captionShortHorizon" class="small-caption"></p>
             </div>
@@ -237,7 +244,9 @@
 
         <!-- TAB 2 -->
         <section id="tabHist" class="tab-panel">
-          <h3 class="section-heading">Riwayat Pergerakan Harga &amp; Volume Transaksi</h3>
+          <div class="section-header">
+            <h3 class="section-heading">Riwayat Pergerakan Harga &amp; Volume Transaksi</h3>
+          </div>
           <div class="toolbar">
             <div class="pill-group" id="histRangeGroup">
               <button class="pill-btn" data-range="6m" type="button">6B</button>
@@ -270,10 +279,12 @@
 
         <!-- TAB 3 -->
         <section id="tabDiag" class="tab-panel">
-          <h3 class="section-heading">Pemeriksaan Asumsi Dasar Model GBM</h3>
-          <p class="small-caption" style="margin-bottom: 12px;">
-            Model GBM mengasumsikan pergerakan imbal hasil harian mengikuti kurva lonceng normal (i.i.d.) dengan volatilitas konstan.
-          </p>
+          <div class="section-header">
+            <h3 class="section-heading">Pemeriksaan Asumsi Dasar Model GBM</h3>
+            <p class="small-caption">
+              Model GBM mengasumsikan pergerakan imbal hasil harian mengikuti kurva lonceng normal (i.i.d.) dengan volatilitas konstan.
+            </p>
+          </div>
 
           <div class="kpi-grid cols-4">
             <div class="kpi-card">
@@ -302,10 +313,10 @@
 
           <div class="grid-2">
             <div class="chart-card">
-              <div id="chartReturnDist" class="chart-box" style="min-height: 410px;"></div>
+              <div id="chartReturnDist" class="chart-box" style="min-height: 430px;"></div>
             </div>
             <div class="chart-card">
-              <div id="chartQqAcf" class="chart-box" style="min-height: 410px;"></div>
+              <div id="chartQqAcf" class="chart-box" style="min-height: 430px;"></div>
             </div>
           </div>
           <p class="small-caption">
@@ -319,10 +330,12 @@
 
           <hr class="divider" />
 
-          <h3 class="section-heading">Uji Sensitivitas 100 Seed Acak</h3>
-          <p class="small-caption" style="margin-bottom: 10px;">
-            Mengukur kestabilan prediksi jika simulasi diulang dengan 100 seed berbeda agar hasil tidak bergantung pada satu keberuntungan acak.
-          </p>
+          <div class="section-header">
+            <h3 class="section-heading">Uji Sensitivitas 100 Seed Acak</h3>
+            <p class="small-caption">
+              Mengukur kestabilan prediksi jika simulasi diulang dengan 100 seed berbeda agar hasil tidak bergantung pada satu keberuntungan acak.
+            </p>
+          </div>
           <button id="runSeedSensBtn" class="btn" type="button">
             Jalankan Uji Sensitivitas 100 Seed
           </button>
@@ -336,7 +349,9 @@
 
         <!-- TAB 4 -->
         <section id="tabGuide" class="tab-panel">
-          <h3 class="section-heading">Panduan Pemahaman Istilah</h3>
+          <div class="section-header">
+            <h3 class="section-heading">Panduan Pemahaman Istilah</h3>
+          </div>
           <ul class="guide-list">
             <li><strong>Simulasi Monte Carlo:</strong> Menguji ribuan kemungkinan jalur harga secara acak untuk melihat peta peluang masa depan, bukan sekadar satu angka pasti.</li>
             <li><strong>Tren (Drift / &mu;&#770;):</strong> Rata-rata arah pertumbuhan harga historis per tahun dari data latih.</li>
@@ -352,7 +367,9 @@
 
           <hr class="divider" />
 
-          <h3 class="section-heading">Syarat Format CSV untuk Upload Data Sendiri</h3>
+          <div class="section-header">
+            <h3 class="section-heading">Syarat Format CSV untuk Upload Data Sendiri</h3>
+          </div>
           <ul class="guide-list">
             <li>Format file wajib berupa <code>.csv</code> dengan minimal <strong>250 baris</strong> data perdagangan harian (disarankan minimal 3 tahun / 750+ hari).</li>
             <li>Kolom wajib ada: <code>Date</code> (contoh: <code>2024-01-15</code>) dan <code>Adj Close</code> (atau <code>Close</code>).</li>
@@ -362,10 +379,12 @@
 
           <hr class="divider" />
 
-          <h3 class="section-heading">Perbandingan Ekstensi Model &amp; Risiko (Bootstrap + VaR)</h3>
-          <p class="small-caption" style="margin-bottom: 10px;">
-            Alternatif <strong>Historical Bootstrap</strong> mengambil acak imbal hasil nyata dari histori tanpa mengasumsikan distribusi Normal sempurna, sehingga efek ekor gemuk (fat-tail) tetap terbawa.
-          </p>
+          <div class="section-header">
+            <h3 class="section-heading">Perbandingan Ekstensi Model &amp; Risiko (Bootstrap + VaR)</h3>
+            <p class="small-caption">
+              Alternatif <strong>Historical Bootstrap</strong> mengambil acak imbal hasil nyata dari histori tanpa mengasumsikan distribusi Normal sempurna, sehingga efek ekor gemuk (fat-tail) tetap terbawa.
+            </p>
+          </div>
           <div class="table-wrap" id="bootstrapTableWrap"></div>
           <div id="varAlert" class="alert alert-info"></div>
 
