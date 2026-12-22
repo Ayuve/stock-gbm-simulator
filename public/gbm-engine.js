@@ -4,6 +4,8 @@
  * Mirrors src/data_loader.py, src/gbm.py, and src/diagnostics.py.
  */
 
+import { defaultRng } from "./numpy-rng.js";
+
 const MIN_OBS = 250;
 const MIN_TEST_ROWS = 20;
 
@@ -396,7 +398,7 @@ export function estimateGbmParams(trainRows, tradingDays = 252) {
  * (plus t=0 row when includeInitial=true).
  */
 export function runGbmSimulation(s0, muHat, sigmaHat, horizon, nSim = 1000, seed = 42, dt = 1.0) {
-  const normal = createNormalSampler(seed);
+  const rng = defaultRng(seed);
   const drift = (muHat - 0.5 * sigmaHat * sigmaHat) * dt;
   const vol = sigmaHat * Math.sqrt(dt);
 
@@ -407,7 +409,7 @@ export function runGbmSimulation(s0, muHat, sigmaHat, horizon, nSim = 1000, seed
   for (let t = 1; t <= horizon; t++) {
     const cur = new Float64Array(nSim);
     for (let s = 0; s < nSim; s++) {
-      const z = normal();
+      const z = rng.standardNormal();
       cur[s] = prev[s] * Math.exp(drift + vol * z);
     }
     steps[t] = cur;
@@ -710,5 +712,56 @@ export function evaluateSeedSensitivity(s0, muHat, sigmaHat, actualPrices, nSim 
     mAllMin,
     mAllMean,
     mAllMax,
+  };
+}
+
+/**
+ * Chunked non-blocking 100-seed sensitivity runner for the browser UI.
+ * Yields to the event loop between small batches so the browser never freezes.
+ */
+export async function evaluateSeedSensitivityAsync(
+  s0,
+  muHat,
+  sigmaHat,
+  actualPrices,
+  nSim = 1000,
+  nSeeds = 100,
+  { batchSize = 2, onProgress = null, shouldAbort = null } = {}
+) {
+  const hFull = actualPrices.length;
+  const k = Math.min(20, hFull);
+  const actual20 = actualPrices.slice(0, k);
+  const mape20List = [];
+  const mapeAllList = [];
+  const buf = new Float64Array(nSim);
+  const med = new Float64Array(hFull);
+
+  for (let sd = 1; sd <= nSeeds; sd++) {
+    if (shouldAbort && shouldAbort()) return null;
+
+    const paths = runGbmSimulation(s0, muHat, sigmaHat, hFull, nSim, sd);
+    for (let t = 0; t < hFull; t++) {
+      buf.set(paths[t + 1]);
+      buf.sort();
+      med[t] = quantileSorted(buf, 0.5);
+    }
+    mape20List.push(computeMetrics(actual20, med.slice(0, k)).mape);
+    mapeAllList.push(computeMetrics(actualPrices, med).mape);
+
+    if (sd % batchSize === 0 || sd === nSeeds) {
+      if (onProgress) onProgress(sd, nSeeds);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+  }
+
+  return {
+    mape20List,
+    mapeAllList,
+    m20Min: Math.min(...mape20List),
+    m20Mean: mean(mape20List),
+    m20Max: Math.max(...mape20List),
+    mAllMin: Math.min(...mapeAllList),
+    mAllMean: mean(mapeAllList),
+    mAllMax: Math.max(...mapeAllList),
   };
 }

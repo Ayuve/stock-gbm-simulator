@@ -4,7 +4,7 @@ import {
   detectCurrency,
   estimateGbmParams,
   evaluateBenchmarks,
-  evaluateSeedSensitivity,
+  evaluateSeedSensitivityAsync,
   formatPrice,
   mean,
   normPdf,
@@ -30,6 +30,7 @@ const state = {
   currency: "USD",
   histRange: "all",
   lastResult: null,
+  seedSensRunId: 0,
 };
 
 const els = {
@@ -198,6 +199,7 @@ function runPipeline() {
     currency,
   };
 
+  state.seedSensRunId++;
   els.seedSensOutput.classList.add("hidden");
   renderHeaderAndKpis();
   renderTab1();
@@ -1038,44 +1040,63 @@ function wireEvents() {
     });
   });
 
-  els.runSeedSensBtn.addEventListener("click", () => {
+  els.runSeedSensBtn.addEventListener("click", async () => {
     if (!state.lastResult) return;
+    const runId = ++state.seedSensRunId;
     els.runSeedSensBtn.disabled = true;
-    els.runSeedSensBtn.innerHTML = `<span class="spinner"></span> Menguji 100 seed...`;
-    setTimeout(() => {
-      try {
-        const { params, testPrices, nSim } = state.lastResult;
-        const sens = evaluateSeedSensitivity(params.s0, params.muHat, params.sigmaHat, testPrices, nSim, 100);
-        els.seedSensOutput.classList.remove("hidden");
-        els.seedSensAlert.innerHTML =
-          `<strong>Hasil Sensitivitas 100 Seed:</strong> Pada 20 hari pertama, MAPE bergerak di rentang <strong>${sens.m20Min.toFixed(2)}% &ndash; ${sens.m20Max.toFixed(2)}%</strong> (rata-rata ${sens.m20Mean.toFixed(2)}%). Untuk keseluruhan periode uji, rata-rata MAPE = <strong>${sens.mAllMean.toFixed(2)}%</strong>.`;
-
-        Plotly.react(
-          "chartSeedSens",
-          [
-            {
-              x: sens.mapeAllList,
-              type: "histogram",
-              nbinsx: 20,
-              marker: { color: "#14b8a6", line: { color: "#0e1117", width: 0.6 } },
-              name: "Sebaran MAPE (%)",
-            },
-          ],
-          {
-            paper_bgcolor: PAPER_BG,
-            plot_bgcolor: PLOT_BG,
-            font: FONT_SPEC,
-            margin: { t: 24, r: 16, b: 42, l: 56 },
-            xaxis: { gridcolor: GRID_COLOR, title: "MAPE Periode Uji Penuh (%)" },
-            yaxis: { gridcolor: GRID_COLOR, title: "Jumlah Seed" },
+    els.runSeedSensBtn.innerHTML = `<span class="spinner"></span> Menguji 0 / 100 seed...`;
+    try {
+      const { params, testPrices, nSim } = state.lastResult;
+      const sens = await evaluateSeedSensitivityAsync(
+        params.s0,
+        params.muHat,
+        params.sigmaHat,
+        testPrices,
+        nSim,
+        100,
+        {
+          batchSize: 1,
+          shouldAbort: () => state.seedSensRunId !== runId,
+          onProgress: (done, total) => {
+            if (state.seedSensRunId === runId) {
+              els.runSeedSensBtn.innerHTML = `<span class="spinner"></span> Menguji ${done} / ${total} seed...`;
+            }
           },
-          PLOT_CONFIG
-        );
-      } finally {
+        }
+      );
+      if (!sens || state.seedSensRunId !== runId) return;
+
+      els.seedSensOutput.classList.remove("hidden");
+      els.seedSensAlert.innerHTML =
+        `<strong>Hasil Sensitivitas 100 Seed:</strong> Pada 20 hari pertama, MAPE bergerak di rentang <strong>${sens.m20Min.toFixed(2)}% &ndash; ${sens.m20Max.toFixed(2)}%</strong> (rata-rata ${sens.m20Mean.toFixed(2)}%). Untuk keseluruhan periode uji, rata-rata MAPE = <strong>${sens.mAllMean.toFixed(2)}%</strong>.`;
+
+      Plotly.react(
+        "chartSeedSens",
+        [
+          {
+            x: sens.mapeAllList,
+            type: "histogram",
+            nbinsx: 20,
+            marker: { color: "#14b8a6", line: { color: "#0e1117", width: 0.6 } },
+            name: "Sebaran MAPE (%)",
+          },
+        ],
+        {
+          paper_bgcolor: PAPER_BG,
+          plot_bgcolor: PLOT_BG,
+          font: FONT_SPEC,
+          margin: { t: 24, r: 16, b: 42, l: 56 },
+          xaxis: { gridcolor: GRID_COLOR, title: "MAPE Periode Uji Penuh (%)" },
+          yaxis: { gridcolor: GRID_COLOR, title: "Jumlah Seed" },
+        },
+        PLOT_CONFIG
+      );
+    } finally {
+      if (state.seedSensRunId === runId) {
         els.runSeedSensBtn.disabled = false;
         els.runSeedSensBtn.textContent = "Jalankan Uji Sensitivitas 100 Seed";
       }
-    }, 20);
+    }
   });
 
   window.addEventListener("resize", resizeVisibleCharts);
