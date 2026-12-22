@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulator Prediksi Harga Saham (GBM)</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script type="module" src="/app.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar Controls -->
+    <aside id="sidebar" class="sidebar" aria-label="Pengaturan Data & Simulasi">
+      <div class="sidebar-header">
+        <h2>Pengaturan Data &amp; Simulasi</h2>
+        <button id="closeSidebarBtn" class="sidebar-close" type="button">Tutup</button>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">Sumber Data Saham</span>
+        <div class="radio-stack" id="sourceRadioGroup">
+          <label class="radio-option active">
+            <input type="radio" name="dataSource" value="default" checked />
+            <span>Data Default (KO 2019-2026)</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="dataSource" value="yahoo" />
+            <span>Cari Saham Online (Yahoo Finance)</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="dataSource" value="csv" />
+            <span>Upload File CSV Sendiri</span>
+          </label>
+        </div>
+
+        <!-- Panel Yahoo Finance -->
+        <div id="yahooPanel" class="panel-sub hidden">
+          <div class="field">
+            <label for="presetTicker">Pilih Saham Populer</label>
+            <select id="presetTicker">
+              <option value="AAPL">Apple Inc. (AAPL)</option>
+              <option value="MSFT">Microsoft Corp. (MSFT)</option>
+              <option value="KO">Coca-Cola Co. (KO)</option>
+              <option value="BBCA.JK">Bank Central Asia (BBCA.JK)</option>
+              <option value="TLKM.JK">Telkom Indonesia (TLKM.JK)</option>
+              <option value="Custom">Ketik Kode Ticker Sendiri...</option>
+            </select>
+          </div>
+
+          <div id="customTickerWrap" class="field hidden">
+            <label for="customTickerInput">Kode Ticker (cth: NVDA, GOTO.JK)</label>
+            <input id="customTickerInput" type="text" value="NVDA" maxlength="20" />
+          </div>
+
+          <div class="date-grid field">
+            <div>
+              <label for="startDateInput">Dari</label>
+              <input id="startDateInput" type="date" value="2019-12-01" />
+            </div>
+            <div>
+              <label for="endDateInput">Sampai</label>
+              <input id="endDateInput" type="date" value="2026-12-01" />
+            </div>
+          </div>
+
+          <button id="fetchYahooBtn" class="btn btn-primary" type="button">
+            Ambil Data &amp; Simulasikan
+          </button>
+          <p id="yahooStatus" class="small-caption"></p>
+        </div>
+
+        <!-- Panel Upload CSV -->
+        <div id="csvPanel" class="panel-sub hidden">
+          <label class="file-drop" for="csvFileInput">
+            <strong id="csvFileName">Klik untuk pilih file CSV saham</strong>
+            <div class="small-caption">Wajib: kolom <code>Date</code> &amp; <code>Adj Close</code> (atau <code>Close</code>), min. 250 baris</div>
+            <input id="csvFileInput" type="file" accept=".csv,text/csv" />
+          </label>
+        </div>
+      </div>
+
+      <hr class="sidebar-divider" />
+
+      <details class="expander" open>
+        <summary>Pengaturan Lanjutan (Opsional)</summary>
+
+        <div class="field">
+          <label for="trainPctSlider">
+            <span>Porsi Data Latih (%)</span>
+            <strong id="trainPctLabel">80%</strong>
+          </label>
+          <input id="trainPctSlider" type="range" min="60" max="90" step="5" value="80" />
+        </div>
+
+        <div class="field">
+          <label for="nSimSlider">
+            <span>Jumlah Skenario Simulasi</span>
+            <strong id="nSimLabel">1000</strong>
+          </label>
+          <input id="nSimSlider" type="range" min="200" max="5000" step="200" value="1000" />
+        </div>
+
+        <div class="field">
+          <label for="seedInput">
+            <span>Seed Acak</span>
+            <strong id="seedLabel">42</strong>
+          </label>
+          <input id="seedInput" type="number" min="0" max="99999" step="1" value="42" />
+        </div>
+
+        <div class="field">
+          <label for="sampleShowSlider">
+            <span>Jalur di Grafik Utama</span>
+            <strong id="sampleShowLabel">60</strong>
+          </label>
+          <input id="sampleShowSlider" type="range" min="20" max="200" step="10" value="60" />
+        </div>
+      </details>
+
+      <hr class="sidebar-divider" />
+      <p class="small-caption">
+        Mode Web (Vercel + Plotly.js) &mdash; aktif instan 24/7 tanpa cold-sleep.
+      </p>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <div class="container">
+        <div class="topbar">
+          <strong>Simulator GBM</strong>
+          <button id="openSidebarBtn" class="btn" type="button">Pengaturan</button>
+        </div>
+
+        <h1 class="page-title">Simulator Prediksi Harga Saham (GBM)</h1>
+        <p class="page-subtitle">
+          Proyeksi probabilistik dan evaluasi akurasi menggunakan model
+          <strong>Geometric Brownian Motion (GBM)</strong> &amp; <strong>Simulasi Monte Carlo</strong>.
+        </p>
+
+        <div class="badge-row">
+          <span class="badge teal" id="activeDatasetBadge">Dataset: KO (Default 2019-2026)</span>
+          <span class="badge" id="activeDateBadge">Periode: -</span>
+          <span class="badge" id="runtimeBadge">Statis + Serverless /api/yahoo</span>
+        </div>
+
+        <div id="statusAlert" class="alert alert-error hidden"></div>
+        <div id="shortDataWarning" class="alert alert-warn hidden"></div>
+
+        <div id="summaryBanner" class="info-box">
+          Memuat data historis saham KO...
+        </div>
+
+        <!-- 5 KPI Cards -->
+        <section class="kpi-grid" aria-label="Ringkasan Metrik">
+          <div class="kpi-card">
+            <div class="kpi-label">Jumlah Data</div>
+            <div class="kpi-value" id="kpiTotal">-</div>
+            <div class="kpi-sub muted" id="kpiSplitSub">-</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Harga Awal Prediksi (S0)</div>
+            <div class="kpi-value" id="kpiS0">-</div>
+            <div class="kpi-sub muted" id="kpiS0Sub">Akhir data latih</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Tren Tahunan (Drift)</div>
+            <div class="kpi-value" id="kpiDrift">-</div>
+            <div class="kpi-sub muted" id="kpiDriftSub">Perkiraan rata-rata</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Tingkat Fluktuasi</div>
+            <div class="kpi-value" id="kpiVol">-</div>
+            <div class="kpi-sub muted">Volatilitas tahunan</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Selisih Prediksi (MAPE)</div>
+            <div class="kpi-value" id="kpiMape">-</div>
+            <div class="kpi-sub" id="kpiMape20">-</div>
+          </div>
+        </section>
+
+        <!-- 4 Navigation Tabs -->
+        <nav class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="tabSim" role="tab" aria-selected="true">
+            1. Simulasi &amp; Evaluasi Prediksi
+          </button>
+          <button class="tab-btn" data-tab="tabHist" role="tab" aria-selected="false">
+            2. Eksplorasi Data &amp; Harga Historis
+          </button>
+          <button class="tab-btn" data-tab="tabDiag" role="tab" aria-selected="false">
+            3. Diagnostik Asumsi Model
+          </button>
+          <button class="tab-btn" data-tab="tabGuide" role="tab" aria-selected="false">
+            4. Panduan, Ekstensi &amp; Keterbatasan
+          </button>
+        </nav>
+
+        <!-- TAB 1 -->
+        <section id="tabSim" class="tab-panel active">
+          <h3 class="section-heading">Simulasi Pergerakan Harga Saham di Masa Uji</h3>
+          <p class="small-caption" style="margin-bottom: 10px;">
+            Kiri: jalur acak skenario simulasi &amp; area rentang kemungkinan 95%. Kanan: sebaran perkiraan harga di hari terakhir.
+          </p>
+          <div class="chart-card">
+            <div id="chartMonteCarlo" class="chart-box" style="min-height: 460px;"></div>
+          </div>
+          <p id="captionMonteCarlo" class="small-caption"></p>
+
+          <hr class="divider" />
+
+          <h3 class="section-heading">Perbandingan Harga Asli vs Prediksi Model</h3>
+          <div class="chart-card">
+            <div id="chartActualVsSim" class="chart-box" style="min-height: 430px;"></div>
+          </div>
+          <p id="captionActualVsSim" class="small-caption"></p>
+
+          <hr class="divider" />
+
+          <h3 class="section-heading">Pengujian Akurasi Model &amp; Perbandingan Periode</h3>
+          <div class="grid-2">
+            <div>
+              <div class="section-sub">Rangkuman Tingkat Akurasi</div>
+              <div class="table-wrap" id="accuracyTableWrap"></div>
+              <div class="section-sub">Evaluasi Per Sub-Periode Waktu</div>
+              <div class="table-wrap" id="subperiodTableWrap"></div>
+            </div>
+            <div>
+              <div class="section-sub">Fokus Jangka Pendek (20 Hari Perdagangan Pertama)</div>
+              <div class="chart-card">
+                <div id="chartShortHorizon" class="chart-box" style="min-height: 350px;"></div>
+              </div>
+              <p id="captionShortHorizon" class="small-caption"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2 -->
+        <section id="tabHist" class="tab-panel">
+          <h3 class="section-heading">Riwayat Pergerakan Harga &amp; Volume Transaksi</h3>
+          <div class="toolbar">
+            <div class="pill-group" id="histRangeGroup">
+              <button class="pill-btn" data-range="6m" type="button">6B</button>
+              <button class="pill-btn" data-range="1y" type="button">1T</button>
+              <button class="pill-btn" data-range="3y" type="button">3T</button>
+              <button class="pill-btn active" data-range="all" type="button">Semua</button>
+            </div>
+            <span class="small-caption">Gunakan slider di bawah grafik atau drag di chart untuk zoom.</span>
+          </div>
+          <div class="chart-card">
+            <div id="chartHistorical" class="chart-box" style="min-height: 620px;"></div>
+          </div>
+          <p class="small-caption">
+            Grafik historis menampilkan pergerakan harga (candlestick &amp; Adj Close), volume, serta fluktuasi persentase return harian.
+          </p>
+
+          <hr class="divider" />
+
+          <div class="grid-2">
+            <div>
+              <div class="section-sub">Sampel 5 Baris Awal &amp; 5 Baris Akhir</div>
+              <div class="table-wrap" id="sampleDataTableWrap"></div>
+            </div>
+            <div>
+              <div class="section-sub">Statistik Deskriptif Harga &amp; Log Return</div>
+              <div class="table-wrap" id="descStatsTableWrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3 -->
+        <section id="tabDiag" class="tab-panel">
+          <h3 class="section-heading">Pemeriksaan Asumsi Dasar Model GBM</h3>
+          <p class="small-caption" style="margin-bottom: 12px;">
+            Model GBM mengasumsikan pergerakan imbal hasil harian mengikuti kurva lonceng normal (i.i.d.) dengan volatilitas konstan.
+          </p>
+
+          <div class="kpi-grid cols-4">
+            <div class="kpi-card">
+              <div class="kpi-label">Kemencengan (Skewness)</div>
+              <div class="kpi-value" id="diagSkew">-</div>
+              <div class="kpi-sub muted">Ideal: mendekati 0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Keruncingan Ekstra (Kurtosis)</div>
+              <div class="kpi-value" id="diagKurt">-</div>
+              <div class="kpi-sub muted">Ideal: 0 (Normal)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Uji Normalitas Jarque-Bera</div>
+              <div class="kpi-value" id="diagJbStat">-</div>
+              <div class="kpi-sub" id="diagJbP">-</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Uji Kesesuaian Kurva</div>
+              <div class="kpi-value" id="diagNormStatus">-</div>
+              <div class="kpi-sub muted" id="diagNormSub">Evaluasi i.i.d. return</div>
+            </div>
+          </div>
+
+          <div id="diagInterpretation" class="alert alert-info"></div>
+
+          <div class="grid-2">
+            <div class="chart-card">
+              <div id="chartReturnDist" class="chart-box" style="min-height: 410px;"></div>
+            </div>
+            <div class="chart-card">
+              <div id="chartQqAcf" class="chart-box" style="min-height: 410px;"></div>
+            </div>
+          </div>
+          <p class="small-caption">
+            Jika titik biru QQ-Plot melenceng di ujung-ujung dan batang ACF r<sub>t</sub><sup>2</sup> menembus garis batas merah, berarti volatilitas cenderung mengelompok (volatility clustering).
+          </p>
+
+          <hr class="divider" />
+
+          <div class="section-sub">Perbandingan Statistik Data Latih vs Data Uji</div>
+          <div class="table-wrap" id="trainTestStatsTableWrap"></div>
+
+          <hr class="divider" />
+
+          <h3 class="section-heading">Uji Sensitivitas 100 Seed Acak</h3>
+          <p class="small-caption" style="margin-bottom: 10px;">
+            Mengukur kestabilan prediksi jika simulasi diulang dengan 100 seed berbeda agar hasil tidak bergantung pada satu keberuntungan acak.
+          </p>
+          <button id="runSeedSensBtn" class="btn" type="button">
+            Jalankan Uji Sensitivitas 100 Seed
+          </button>
+          <div id="seedSensOutput" class="hidden" style="margin-top: 12px;">
+            <div id="seedSensAlert" class="alert alert-info"></div>
+            <div class="chart-card">
+              <div id="chartSeedSens" class="chart-box" style="min-height: 290px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4 -->
+        <section id="tabGuide" class="tab-panel">
+          <h3 class="section-heading">Panduan Pemahaman Istilah</h3>
+          <ul class="guide-list">
+            <li><strong>Simulasi Monte Carlo:</strong> Menguji ribuan kemungkinan jalur harga secara acak untuk melihat peta peluang masa depan, bukan sekadar satu angka pasti.</li>
+            <li><strong>Tren (Drift / &mu;&#770;):</strong> Rata-rata arah pertumbuhan harga historis per tahun dari data latih.</li>
+            <li><strong>Volatilitas (&sigma;&#770;):</strong> Tingkat ketidakpastian / seberapa liar naik-turun harga saham setiap tahunnya.</li>
+            <li><strong>Interval Prediksi 95%:</strong> Rentang nilai di mana 95% jalur skenario simulasi bergerak (persentil 2.5% s/d 97.5%).</li>
+            <li><strong>MAPE (Mean Absolute Percentage Error):</strong> Rata-rata selisih persentase antara prediksi median simulasi dan harga asli.</li>
+            <li><strong>Pembanding Naif (Na&iuml;ve Benchmark):</strong> Asumsi sederhana bahwa harga terus diam di titik S<sub>0</sub> tanpa pergerakan tren sama sekali.</li>
+          </ul>
+
+          <div class="formula-card">
+            S(t + &Delta;t) = S(t) &middot; exp((&mu;&#770; &minus; 0.5&sigma;&#770;&sup2;)&Delta;t + &sigma;&#770;&radic;&Delta;t &middot; Z), &nbsp; Z ~ N(0, 1)
+          </div>
+
+          <hr class="divider" />
+
+          <h3 class="section-heading">Syarat Format CSV untuk Upload Data Sendiri</h3>
+          <ul class="guide-list">
+            <li>Format file wajib berupa <code>.csv</code> dengan minimal <strong>250 baris</strong> data perdagangan harian (disarankan minimal 3 tahun / 750+ hari).</li>
+            <li>Kolom wajib ada: <code>Date</code> (contoh: <code>2024-01-15</code>) dan <code>Adj Close</code> (atau <code>Close</code>).</li>
+            <li>Kolom opsional: <code>Open</code>, <code>High</code>, <code>Low</code>, dan <code>Volume</code> untuk menampilkan grafik Candlestick dan Volume lengkap di Tab 2.</li>
+            <li>Urutan tanggal otomatis dirapikan menaik, baris duplikat tanggal dihapus (diambil entri terakhir), dan baris harga tidak valid (&le; 0) disaring otomatis.</li>
+          </ul>
+
+          <hr class="divider" />
+
+          <h3 class="section-heading">Perbandingan Ekstensi Model &amp; Risiko (Bootstrap + VaR)</h3>
+          <p class="small-caption" style="margin-bottom: 10px;">
+            Alternatif <strong>Historical Bootstrap</strong> mengambil acak imbal hasil nyata dari histori tanpa mengasumsikan distribusi Normal sempurna, sehingga efek ekor gemuk (fat-tail) tetap terbawa.
+          </p>
+          <div class="table-wrap" id="bootstrapTableWrap"></div>
+          <div id="varAlert" class="alert alert-info"></div>
+
+          <div class="alert alert-warn">
+            <strong>Keterbatasan Model:</strong> Simulasi GBM tidak mempertimbangkan laporan keuangan kuartalan, pembagian dividen mendadak, krisis geopolitik, atau rilis suku bunga mendadak. Aplikasi ini ditujukan sebagai studi akademis pemodelan &amp; simulasi, bukan nasihat transaksi saham.
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

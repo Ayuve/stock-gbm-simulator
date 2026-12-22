@@ -1,8 +1,10 @@
 # Stock Price & Risk Simulator (GBM + Monte Carlo)
 
-Aplikasi simulasi dan analisis risiko pergerakan harga saham menggunakan **Geometric Brownian Motion (GBM)** dan **Simulasi Monte Carlo**, dengan studi kasus utama pada saham **The Coca-Cola Company (`NYSE: KO`, 2019–2026)** serta dukungan analisis untuk saham lain melalui **Yahoo Finance (`yfinance`)** maupun **Upload CSV**.
+Aplikasi simulasi dan analisis risiko pergerakan harga saham menggunakan **Geometric Brownian Motion (GBM)** dan **Simulasi Monte Carlo**, dengan studi kasus utama pada saham **The Coca-Cola Company (`NYSE: KO`, 2019–2026)** serta dukungan analisis untuk saham lain melalui **Yahoo Finance** maupun **Upload CSV**.
 
-> 🌐 **Live Demo (Streamlit):** [https://stock-gbm-simulator-z7plyxgkncj3doy6jpwjjf.streamlit.app/](https://stock-gbm-simulator-z7plyxgkncj3doy6jpwjjf.streamlit.app/)
+> Tersedia dalam dua mode deploy:
+> - **Vercel Web App (`public/` + `api/yahoo.mjs` + Plotly.js)** &mdash; aktif instan 24/7 tanpa *sleep*.
+> - **Streamlit (`app.py`)** &mdash; versi Python lokal / Streamlit Cloud (`https://stock-gbm-simulator-z7plyxgkncj3doy6jpwjjf.streamlit.app/`).
 
 ### Tampilan Aplikasi Web (Streamlit)
 ![Tampilan Live Streamlit — Simulasi Monte Carlo GBM](assets/ui_streamlit_simulasi.png)
@@ -10,9 +12,9 @@ Aplikasi simulasi dan analisis risiko pergerakan harga saham menggunakan **Geome
 ---
 
 ## Fitur Utama
-- **Studi Kasus Benchmark (`KO`) Siap Pakai**: dataset harian `KO` (`2019-12-02` s.d. `2026-11-30`, 1.758 observasi) tersedia langsung di `data/KO_2019_2026_daily.csv`.
-- **Dukungan Multi-Saham**: ambil data langsung lewat kode ticker (`AAPL`, `MSFT`, `BBCA.JK`, `TLKM.JK`, dll.) atau unggah file `.csv` sendiri dengan penjaga kualitas data otomatis.
-- **Diagnostik Asumsi GBM**: uji normalitas *Jarque-Bera* & *Shapiro-Wilk*, *skewness*, *excess kurtosis*, QQ-plot, dan autokorelasi $r_t$ serta $r_t^2$ (*volatility clustering*).
+- **Studi Kasus Benchmark (`KO`) Siap Pakai**: dataset harian `KO` (`2019-12-02` s.d. `2026-11-30`, 1.758 observasi) tersedia langsung di `data/KO_2019_2026_daily.csv` dan `public/data/KO_2019_2026_daily.csv`.
+- **Dukungan Multi-Saham**: ambil data langsung lewat kode ticker (`AAPL`, `MSFT`, `BBCA.JK`, `TLKM.JK`, dll.) via endpoint `/api/yahoo` (atau `yfinance` di Streamlit) maupun unggah file `.csv` sendiri dengan penjaga kualitas data otomatis.
+- **Diagnostik Asumsi GBM**: uji normalitas *Jarque-Bera* & *Anderson-Darling* / *Shapiro-Wilk*, *skewness*, *excess kurtosis*, QQ-plot, dan autokorelasi $r_t$ serta $r_t^2$ (*volatility clustering*).
 - **Evaluasi Terukur**: perbandingan **Median Simulasi GBM vs Pembanding Naif (`S0`)** (*MAE, RMSE, MAPE*), cakupan *Prediction Interval* 95%, evaluasi per sub-periode, dan uji sensitivitas 100 *seed*.
 - **Ekstensi Non-Parametrik**: perbandingan tambahan **GBM Standar vs Historical Bootstrap** serta estimasi harian **Value at Risk (VaR 95%)**.
 
@@ -58,7 +60,7 @@ Aplikasi simulasi dan analisis risiko pergerakan harga saham menggunakan **Geome
 1. **Ringkasan Hasil & 5 Kartu KPI**: menampilkan estimasi drift tahunan, volatilitas tahunan, cakupan interval prediksi 95%, serta MAPE keseluruhan.
 2. **Tab 1 — Simulasi & Evaluasi Prediksi**: grafik lintasan Monte Carlo & distribusi harga akhir (*Grafik 3*), perbandingan aktual vs simulasi beserta APE harian (*Grafik 4*), tabel evaluasi **GBM vs Pembanding Naif** & per sub-periode, serta fokus 20 hari pertama (*Grafik 6*).
 3. **Tab 2 — Eksplorasi Data & Harga Historis**: grafik *Candlestick* OHLC + `Adj Close`, volume perdagangan, dan *log return* harian dengan pemilih rentang (`6B`, `1T`, `3T`, `Semua`), serta statistik deskriptif.
-4. **Tab 3 — Diagnostik Asumsi Model**: grafik *log return* & distribusi terhadap kurva normal (*Grafik 2*), QQ-Plot & ACF $r_t^2$ (*Grafik 5*), uji Jarque-Bera & Shapiro-Wilk, serta uji sensitivitas 100 *seed*.
+4. **Tab 3 — Diagnostik Asumsi Model**: grafik *log return* & distribusi terhadap kurva normal (*Grafik 2*), QQ-Plot & ACF $r_t^2$ (*Grafik 5*), uji Jarque-Bera & Anderson-Darling / Shapiro-Wilk, serta uji sensitivitas 100 *seed*.
 5. **Tab 4 — Panduan, Ekstensi & Keterbatasan**: ringkasan istilah, perbandingan *Historical Bootstrap* vs GBM standar, dan estimasi **VaR 95%** harian.
 
 ---
@@ -67,6 +69,16 @@ Aplikasi simulasi dan analisis risiko pergerakan harga saham menggunakan **Geome
 
 ```text
 stock-gbm-simulator/
+├── api/
+│   └── yahoo.mjs                            # Serverless endpoint Yahoo Finance untuk Vercel
+├── public/
+│   ├── index.html                           # Aplikasi web statis (Plotly.js + dark mode)
+│   ├── styles.css                           # Styling responsif aplikasi Vercel
+│   ├── app.js                               # Controller UI & grafik interaktif
+│   ├── gbm-engine.js                        # Modul math GBM, Monte Carlo, CSV parser & diagnostik
+│   └── data/
+│       └── KO_2019_2026_daily.csv           # Salinan dataset default untuk Vercel static hosting
+├── vercel.json                              # Konfigurasi outputDirectory Vercel ("public")
 ├── .streamlit/
 │   └── config.toml                          # Konfigurasi tema gelap Streamlit
 ├── app.py                                   # Aplikasi web interaktif (Streamlit + Plotly)
@@ -86,8 +98,14 @@ stock-gbm-simulator/
 
 ---
 
-## Instalasi & Menjalankan Secara Lokal
+## Deploy ke Vercel & Menjalankan Secara Lokal
 
+### Deploy ke Vercel (Direkomendasikan agar aktif 24/7)
+1. Buka [vercel.com/new](https://vercel.com/new) dan login menggunakan GitHub.
+2. Pilih **Import** pada repositori `Ayuve/stock-gbm-simulator`.
+3. Biarkan **Framework Preset = Other** (konfigurasi `vercel.json` dan `api/yahoo.mjs` terbaca otomatis), lalu klik **Deploy**.
+
+### Menjalankan Versi Streamlit Secara Lokal
 ```bash
 python -m venv .venv
 # Windows:
